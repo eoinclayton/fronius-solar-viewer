@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Solar Power</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; background: #111; }
+    #chart { display: block; width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
+  <canvas id="chart"></canvas>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    const MAX_NUMBER_OF_DATAPOINTS = 120; // the maximum number of data points kept in the graph at any time
+    const chart = new Chart(document.getElementById('chart'), {
+      type: 'line',
+      data: {
+        labels: [],
+        datasets: [{
+          label: 'Solar Output (W)',
+          data: [],
+          borderColor: '#22c55e',
+          backgroundColor: 'rgba(34,197,94,0.1)',
+          fill: true,
+          tension: 0.3,
+          pointRadius: 0,
+          borderWidth: 2
+        }, {
+          label: 'Load (W)',
+          data: [],
+          borderColor: '#ef4444',
+          backgroundColor: 'rgba(239,68,68,0.05)',
+          fill: true,
+          tension: 0.3,
+          pointRadius: 0,
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false,
+        scales: {
+          x: { ticks: { color: '#888', maxTicksLimit: 10 }, grid: { color: '#222' } },
+          y: { min: 0, ticks: { color: '#888' }, grid: { color: '#222' }, title: { display: true, text: 'Watts', color: '#888' } }
+        },
+        plugins: { legend: { labels: { color: '#ccc' } } }
+      }
+    });
+
+    async function poll() {
+      const res = await fetch('/api');
+      const json = await res.json();
+      const { P_PV, P_Load } = json.Body.Data.Site;
+      const { labels, datasets } = chart.data;
+      labels.push(new Date().toLocaleTimeString());
+      datasets[0].data.push(P_PV);
+      datasets[1].data.push(Math.abs(P_Load));
+      if (labels.length > MAX_NUMBER_OF_DATAPOINTS) {
+        labels.shift(); 
+        datasets[0].data.shift(); 
+        datasets[1].data.shift(); 
+      }
+      chart.update();
+    }
+
+    poll();
+    setInterval(poll, 3000);
+  </script>
+</body>
+</html>
