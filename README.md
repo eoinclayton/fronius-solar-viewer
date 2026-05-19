@@ -22,7 +22,7 @@ Tested with the **Fronius Primo 6.0-1** via the Fronius Solar API v1. Should wor
 ## Installation
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/eoinclayton/fronius/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/eoinclayton/fronius-solar-viewer/main/install.sh | bash
 ```
 
 ## Usage
